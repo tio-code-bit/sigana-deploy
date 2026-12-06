@@ -1,0 +1,13 @@
+SIGANA versi HTML, CSS, JavaScript
+
+Cara menjalankan: ekstrak ZIP, lalu klik dua kali index.html. Perlu internet.
+
+Akun contoh (password: password), captcha: 7
+  admin@sigana.com / relawan@sigana.com / user@sigana.com
+
+Data sementara: hilang saat tab ditutup. Pakai satu tab yang sama.
+Simulasi: pembayaran donasi dan kode OTP.
+Dashboard: tampilan isinya disusun ulang (tidak sama persis dengan Laravel).
+Kampanye baru/ubahan dari admin belum muncul di halaman publik.
+Login Google dan unduh dokumen transparansi tidak tersedia.
+Persentase dan statistik halaman publik tidak semuanya berubah setelah donasi.

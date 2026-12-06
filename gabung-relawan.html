@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+
+<head>
+  <script src="js/demo-data.js"></script>
+  <script src="js/demo.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SIGANA - Sistem Informasi Tanggap Bencana dan Donasi. Laporkan bencana, berdonasi secara transparan, dan bantu korban bencana dengan cepat dan terpercaya.">
+  <meta name="author" content="SIGANA Team">
+  <title>Gabung Relawan - SIGANA</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+  
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+
+  
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="storage/assets/logo/logo-bulat.webp">
+
+  <style>
+body.auth-page #mainNavbar,
+body.auth-page footer.footer {
+  display: none !important;
+}
+html:has(body.auth-page),
+body.auth-page {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.auth-hero {
+  min-height: 100vh;
+  padding: 24px 0;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(135deg, #0a2540 0%, #173f66 45%, #0d2f52 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 38px 38px;
+  pointer-events: none;
+  z-index: 1;
+}
+.bubbles { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.bubbles span {
+  position: absolute; bottom: -60px; display: block; border-radius: 50%;
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18);
+  animation: bubble-rise linear infinite;
+}
+@keyframes bubble-rise {
+  0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+  10%  { opacity: 0.7; }
+  50%  { transform: translateY(-50vh) translateX(15px) scale(1.05); }
+  90%  { opacity: 0.5; }
+  100% { transform: translateY(-105vh) translateX(-10px) scale(0.95); opacity: 0; }
+}
+
+/* ── Card utama ── */
+.auth-card {
+  border-radius: 16px;
+  background: rgba(255,255,255,0.98);
+  width: 100%;
+  max-width: 480px;
+}
+
+/* ── Step indicator ── */
+.step-indicator {
+  display: flex; align-items: center; gap: 0; margin-bottom: 10px;
+}
+.step-circle {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid #d1d5db;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #9ca3af;
+  flex-shrink: 0; transition: all .3s;
+}
+.step-circle.active  { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
+.step-circle.done    { background: #38bdf8; border-color: #38bdf8; color: #fff; }
+.step-line { flex: 1; height: 2px; background: #e5e7eb; transition: background .3s; }
+.step-line.done { background: #38bdf8; }
+
+/* ── Form controls ── */
+.auth-card .form-label { font-weight: 600; font-size: 0.8rem; color: #374151; margin-bottom: 3px; }
+.auth-card .form-control,
+.auth-card .form-select {
+  border-radius: 8px; border: 1.5px solid #e5e7eb;
+  padding: 7px 11px; font-size: 0.82rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.auth-card .form-control:focus,
+.auth-card .form-select:focus {
+  border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
+}
+.auth-card .form-control.is-invalid { background-image: none !important; }
+.input-icon-wrap { position: relative; }
+.input-icon-wrap .input-icon {
+  position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+  color: #9ca3af; font-size: 0.78rem; pointer-events: none; z-index: 4;
+}
+.input-icon-wrap .form-control { padding-left: 32px; }
+.password-toggle {
+  background: none; border: none; position: absolute !important;
+  top: 0 !important; right: 0.6rem !important; height: 34px !important;
+  display: flex !important; align-items: center !important;
+  z-index: 5; padding: 0 !important; color: #9ca3af;
+}
+.password-toggle:hover { color: #38bdf8 !important; }
+
+/* ── Section heading ── */
+.form-section-label {
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; color: #38bdf8; margin-bottom: 1px;
+}
+.form-section-heading {
+  font-size: 0.88rem; font-weight: 700; color: #111827;
+  margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1.5px solid #f1f5f9;
+}
+
+/* ── Keahlian checkboxes ── */
+.keahlian-check .form-check {
+  background: #f9fafb; border: 1.5px solid #e5e7eb; border-radius: 8px;
+  padding: 6px 10px 6px 32px; margin-bottom: 0; transition: all 0.2s; cursor: pointer;
+}
+.keahlian-check .form-check:has(input:checked) { background: #eff9ff; border-color: #38bdf8; }
+.keahlian-check .form-check-input { margin-left: -18px; margin-top: 2px; accent-color: #0ea5e9; }
+.keahlian-check .form-check-label { font-size: 0.76rem; color: #374151; cursor: pointer; }
+
+/* ── Syarat box ── */
+.syarat-box {
+  background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px;
+  padding: 10px 14px; font-size: 0.76rem; color: #0c4a6e; line-height: 1.6;
+}
+
+/* ── Buttons ── */
+.btn-step-next {
+  background: linear-gradient(135deg, #17a8ec, #38bdf8) !important;
+  color: #fff !important; border: none; border-radius: 8px;
+  font-weight: 700; font-size: 0.85rem; padding: 8px 18px;
+  transition: all 0.2s; box-shadow: 0 4px 14px rgba(14,165,233,0.3);
+}
+.btn-step-next:hover:not(:disabled) {
+  background: linear-gradient(135deg, #10689f, #1705b5) !important;
+  box-shadow: 0 6px 20px rgba(21,18,209,0.35); color: #fff !important;
+}
+.btn-step-next:disabled { opacity: 0.45 !important; cursor: not-allowed !important; box-shadow: none !important; }
+.btn-step-back {
+  background: #f3f4f6 !important; color: #6b7280 !important;
+  border: none; border-radius: 8px; font-weight: 600;
+  font-size: 0.85rem; padding: 8px 18px; transition: all 0.2s;
+}
+.btn-step-back:hover { background: #e5e7eb !important; color: #374151 !important; }
+
+/* ── Footer link ── */
+.auth-footer-link { text-align: center; font-size: 0.78rem; color: #6b7280; margin-top: 8px; }
+.auth-footer-link a { color: #0ea5e9; font-weight: 600; text-decoration: none; }
+.auth-footer-link a:hover { text-decoration: underline; }
+
+/* ── Step panes ── */
+.step-pane { display: none; }
+.step-pane.active { display: block; }
+</style>
+</head>
+
+<body class="auth-page">
+
+    <style>
+    html {
+      overflow-y: scroll !important;
+    }
+  /* User dropdown button */
+  .dropdown > .btn-outline-primary {
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    border-width: 1.5px;
+  }
+
+  /* Dropdown menu */
+  .dropdown-menu {
+    border-radius: 12px;
+    min-width: 190px;
+    padding: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1) !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .dropdown-item {
+    padding: 9px 14px;
+    font-size: 0.875rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all .2s;
+    color: #374151;
+  }
+
+  .dropdown-item i {
+    color: #9ca3af !important;
+    transition: color .2s;
+  }
+
+  .dropdown-item:hover {
+    ackground: #eff6ff;
+    color: #1d4ed8 !important;
+    border-left: 3px solid #1d4ed8;
+    padding-left: 11px;
+  }
+
+  .dropdown-item:hover i {
+    color: #1d4ed8 !important;
+  }
+
+  .dropdown-item.text-danger {
+    color: #374151 !important;
+  }
+
+  .dropdown-item.text-danger:hover {
+    background: #eff6ff;
+    color: #1d4ed8 !important;
+    border-left: 3px solid #1d4ed8;
+    padding-left: 11px;
+  }
+
+  .dropdown-item.text-danger:hover i {
+    color: #1d4ed8 !important;
+  }
+
+  .dropdown-item:not(:hover) {
+    border-left: 3px solid transparent;
+  }
+
+  .dropdown-divider {
+    margin: 4px 0;
+    border-color: #f1f5f9;
+  }
+
+  /* ============================================
+    USER DROPDOWN BUTTON — FIX CARET + BORDER TIPIS
+  ============================================ */
+
+  /* Matikan caret bawaan Bootstrap (konflik sama border gradient ::after) */
+  .user-dropdown-btn.dropdown-toggle::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  /* Caret manual */
+  .user-dropdown-caret {
+    font-size: 0.65rem;
+    margin-left: 2px;
+    transition: transform 0.3s ease;
+  }
+
+  .user-dropdown-btn[aria-expanded="true"] .user-dropdown-caret {
+    transform: rotate(180deg);
+  }
+
+  /* Ukuran lebih panjang & border lebih tipis */
+  .user-dropdown-btn {
+    padding: 8px 20px !important;
+    font-size: 0.9rem !important;
+    border-radius: 50px !important;
+  }
+
+  /* Theme toggle — icon only,  border */
+  #btnTheme {
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: none !important;
+    border: 1.5px solid #6b7280 !important;
+    color: #6b7280 !important;
+    box-shadow: none !important;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  #btnTheme:hover, #btnTheme:focus {
+    background: #6b728020 !important;
+    border-color: #9ca3af !important;
+    color: #9ca3af !important;
+    box-shadow: none !important;
+  }
+
+  </style>
+
+  <nav class="navbar navbar-expand-lg fixed-top" id="mainNavbar">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+        <img src="storage/assets/logo/logo-bulat.webp" alt="SIGANA" 
+            style="height: 42px; width: 42px; object-fit: contain;">
+        <span class="fw-bold fs-5">SI<span class="brand-red">GANA</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="fa-solid fa-bars-staggered fs-4"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item">
+            <a class="nav-link " href="index.html" id="nav-beranda">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link " href="tentang.html" id="nav-tentang">Tentang</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link " href="bencana.html" id="nav-bencana">Bencana</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link " href="transparansi.html" id="nav-transparansi">Transparansi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link " href="kontak.html" id="nav-kontak">Kontak</a>
+          </li>
+                    <li class="nav-item">
+            <a class="nav-link active" href="gabung-relawan.html" id="nav-relawan">
+              <i class="fa-solid fa-hand-holding-heart me-1"></i>Gabung Relawan
+            </a>
+          </li>
+                  </ul>
+        <div class="d-flex gap-2 align-items-center mt-3 mt-lg-0">
+          
+          <button id="btnTheme" class="btn btn-sm rounded-circle" 
+            title="Ganti tema" style="width:36px; height:36px; padding:0;">
+            <i class="fa-solid fa-moon" id="iconTheme"></i>
+          </button>
+                      <a href="login.html" class="btn btn-outline-primary" id="btn-login-nav">Login</a>
+            <a href="register.html" class="btn btn-primary" id="btn-register-nav">Daftar</a>
+                  </div>
+      </div>
+    </div>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="js/i18n.js"></script>
+  
+  <script>
+  document.querySelectorAll('form[action*="logout"]').forEach(form => {
+      form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          Swal.fire({
+              title: 'Apa anda yakin ingin keluar?',
+              text: 'Anda akan keluar dari sistem SIGANA',
+              icon: 'warning',
+              showConfirmButton: true,
+              confirmButtonText: 'Ya, Keluar',
+              confirmButtonColor: '#ef4444',
+              showCancelButton: true,
+              cancelButtonText: 'Batal',
+              cancelButtonColor: '#6b7280',
+              borderRadius: '12px',
+              customClass: {
+                  popup: 'rounded-3',
+              },
+              scrollbarPadding: false,
+              heightAuto: false, 
+          }).then((result) => {
+              if (result.isConfirmed) {
+                  form.submit();
+              }
+          });
+      });
+  });
+  </script>
+
+  <main>
+    <section class="auth-hero">
+
+  
+  <div class="bubbles">
+    <span style="left:5%;width:18px;height:18px;animation-duration:14s;animation-delay:0s;"></span>
+    <span style="left:15%;width:12px;height:12px;animation-duration:10s;animation-delay:2s;"></span>
+    <span style="left:25%;width:22px;height:22px;animation-duration:18s;animation-delay:1s;"></span>
+    <span style="left:40%;width:14px;height:14px;animation-duration:12s;animation-delay:4s;"></span>
+    <span style="left:60%;width:20px;height:20px;animation-duration:16s;animation-delay:0.5s;"></span>
+    <span style="left:75%;width:10px;height:10px;animation-duration:9s;animation-delay:3s;"></span>
+    <span style="left:85%;width:24px;height:24px;animation-duration:17s;animation-delay:2.5s;"></span>
+    <span style="left:93%;width:16px;height:16px;animation-duration:13s;animation-delay:1.5s;"></span>
+  </div>
+
+  <div class="position-relative" style="z-index:2; width:100%; display:flex; justify-content:center; padding: 0 16px;">
+    <div class="card border-0 shadow-lg auth-card">
+      <div class="card-body p-3 p-md-4">
+
+        
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:48px;height:48px;border-radius:50%;background:#fff;padding:4px;
+                      box-shadow:0 0 0 4px rgba(56,189,248,0.2);flex-shrink:0;overflow:hidden;">
+            <img src="storage/assets/logo/logo-bulat.webp" alt="SIGANA"
+                 style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+          </div>
+          <div>
+            <h5 class="mb-0 fw-bold" style="font-size:1rem;">
+              <i class="fa-solid fa-hand-holding-heart me-1" style="color:#38bdf8;"></i>Daftar Relawan
+            </h5>
+            <p class="text-muted mb-0" style="font-size:0.73rem;">
+              Akun diverifikasi admin dalam 1–3 hari kerja.
+            </p>
+          </div>
+        </div>
+
+        
+        <div class="step-indicator mb-1" id="stepIndicator">
+          <div class="step-circle active" id="sc1">1</div>
+          <div class="step-line" id="sl1"></div>
+          <div class="step-circle" id="sc2">2</div>
+          <div class="step-line" id="sl2"></div>
+          <div class="step-circle" id="sc3">3</div>
+        </div>
+        <div class="mb-2">
+          <small id="stepLabel" class="text-muted fw-semibold" style="font-size:0.7rem;letter-spacing:.5px;"></small>
+        </div>
+
+        
+        
+        <form action="gabung-relawan.html" method="POST" enctype="multipart/form-data" id="formRelawan">
+          
+
+          
+          <div class="step-pane active" id="pane1">
+            <p class="form-section-label">01</p>
+            <h6 class="form-section-heading">
+              <i class="fa-solid fa-user me-2" style="color:#38bdf8;"></i>Data Diri
+            </h6>
+
+            <div class="row g-2 mb-2">
+              <div class="col-sm-6">
+                <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                <div class="input-icon-wrap">
+                  <i class="input-icon fa-solid fa-user"></i>
+                  <input type="text" name="name" id="inp_name"
+                    class="form-control "
+                    placeholder="Sesuai KTP" value="">
+                </div>
+                              </div>
+              <div class="col-sm-6">
+                <label class="form-label">NIK <span class="text-danger">*</span></label>
+                <div class="input-icon-wrap">
+                  <i class="input-icon fa-solid fa-id-card"></i>
+                  <input type="text" name="nik" id="inp_nik"
+                    class="form-control "
+                    placeholder="16 digit NIK" maxlength="16"
+                    inputmode="numeric" pattern="[0-9]*"
+                    value="">
+                </div>
+                              </div>
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-sm-6">
+                <label class="form-label">Jenis Kelamin <span class="text-danger">*</span></label>
+                <select name="jenis_kelamin" id="inp_jk"
+                  class="form-select ">
+                  <option value="" disabled selected>Pilih...</option>
+                  <option value="L" >Laki-laki</option>
+                  <option value="P" >Perempuan</option>
+                </select>
+                              </div>
+              <div class="col-sm-6">
+                <label class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
+                <input type="date" name="tanggal_lahir" id="inp_tgl"
+                  class="form-control "
+                  value="">
+                  <div id="hint_tgl" style="font-size:0.72rem;margin-top:3px;"></div>
+                              </div>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label">Nomor HP / WhatsApp <span class="text-danger">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="input-icon fa-solid fa-phone"></i>
+                <input type="tel" name="phone" id="inp_phone"
+                  class="form-control "
+                  placeholder="08xx-xxxx-xxxx"
+                  inputmode="numeric" pattern="[0-9]*" maxlength="15"
+                  value="">
+              </div>
+                          </div>
+
+            <div class="mb-2">
+              <label class="form-label">Alamat Domisili <span class="text-danger">*</span></label>
+              <textarea name="alamat" id="inp_alamat" rows="2"
+                class="form-control "
+                placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota, Provinsi"></textarea>
+                          </div>
+
+            <div id="err_fase1" class="alert alert-danger rounded-3 mb-2 py-2 d-none" style="font-size:0.78rem;"></div>
+
+            <div class="d-flex justify-content-end">
+              <button type="button" id="btnNext1" class="btn btn-step-next" onclick="nextStep1()" disabled>
+                Selanjutnya <i class="fa-solid fa-arrow-right ms-1"></i>
+              </button>
+            </div>
+          </div>
+
+          
+          <div class="step-pane" id="pane2">
+            <p class="form-section-label">02</p>
+            <h6 class="form-section-heading">
+              <i class="fa-solid fa-wrench me-2" style="color:#38bdf8;"></i>Keahlian & Kompetensi
+            </h6>
+
+            <div class="mb-2">
+              <label class="form-label">Bidang Keahlian <span class="text-danger">*</span>
+                <span class="text-muted fw-normal">(min. 1)</span></label>
+                            <div class="row keahlian-check g-2">
+                                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input keahlian-cb" type="checkbox"
+                      name="keahlian[]" id="keahlian_medis"
+                      value="medis"
+                      >
+                    <label class="form-check-label" for="keahlian_medis">
+                      <i class="fa-solid fa-kit-medical me-1" style="color:#0ea5e9;font-size:0.72rem;"></i>
+                      Medis / P3K                    </label>
+                  </div>
+                </div>
+                                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input keahlian-cb" type="checkbox"
+                      name="keahlian[]" id="keahlian_logistik"
+                      value="logistik"
+                      >
+                    <label class="form-check-label" for="keahlian_logistik">
+                      <i class="fa-solid fa-truck me-1" style="color:#0ea5e9;font-size:0.72rem;"></i>
+                      Logistik &amp; Distribusi                    </label>
+                  </div>
+                </div>
+                                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input keahlian-cb" type="checkbox"
+                      name="keahlian[]" id="keahlian_evakuasi"
+                      value="evakuasi"
+                      >
+                    <label class="form-check-label" for="keahlian_evakuasi">
+                      <i class="fa-solid fa-person-running me-1" style="color:#0ea5e9;font-size:0.72rem;"></i>
+                      Evakuasi &amp; SAR                    </label>
+                  </div>
+                </div>
+                                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input keahlian-cb" type="checkbox"
+                      name="keahlian[]" id="keahlian_psikologi"
+                      value="psikologi"
+                      >
+                    <label class="form-check-label" for="keahlian_psikologi">
+                      <i class="fa-solid fa-heart me-1" style="color:#0ea5e9;font-size:0.72rem;"></i>
+                      Psikologi / Konseling                    </label>
+                  </div>
+                </div>
+                                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input keahlian-cb" type="checkbox"
+                      name="keahlian[]" id="keahlian_dokumentasi"
+                      value="dokumentasi"
+                      >
+                    <label class="form-check-label" for="keahlian_dokumentasi">
+                      <i class="fa-solid fa-camera me-1" style="color:#0ea5e9;font-size:0.72rem;"></i>
+                      Dokumentasi / Foto-Video                    </label>
+                  </div>
+                </div>
+                                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input keahlian-cb" type="checkbox"
+                      name="keahlian[]" id="keahlian_it"
+                      value="it"
+                      >
+                    <label class="form-check-label" for="keahlian_it">
+                      <i class="fa-solid fa-laptop-code me-1" style="color:#0ea5e9;font-size:0.72rem;"></i>
+                      Teknologi Informasi                    </label>
+                  </div>
+                </div>
+                                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input keahlian-cb" type="checkbox"
+                      name="keahlian[]" id="keahlian_dapur"
+                      value="dapur"
+                      >
+                    <label class="form-check-label" for="keahlian_dapur">
+                      <i class="fa-solid fa-utensils me-1" style="color:#0ea5e9;font-size:0.72rem;"></i>
+                      Dapur Umum                    </label>
+                  </div>
+                </div>
+                                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input keahlian-cb" type="checkbox"
+                      name="keahlian[]" id="keahlian_lainnya"
+                      value="lainnya"
+                      >
+                    <label class="form-check-label" for="keahlian_lainnya">
+                      <i class="fa-solid fa-ellipsis me-1" style="color:#0ea5e9;font-size:0.72rem;"></i>
+                      Lainnya                    </label>
+                  </div>
+                </div>
+                              </div>
+                          </div>
+
+            <div class="mb-2">
+              <label class="form-label">Pengalaman Kerelawanan
+                <span class="text-muted fw-normal">(opsional)</span></label>
+              <textarea name="pengalaman" rows="2"
+                class="form-control "
+                placeholder="Ceritakan pengalaman kerelawanan sebelumnya..."></textarea>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label">Foto KTP
+                <span class="text-muted fw-normal">(opsional, mempercepat verifikasi)</span></label>
+              <input type="file" name="foto_ktp" accept="image/*"
+                class="form-control ">
+              <div class="form-text" style="font-size:0.7rem;">Format JPG/PNG, maks. 2MB.</div>
+                          </div>
+
+            <div id="err_fase2" class="alert alert-danger rounded-3 mb-2 py-2 d-none" style="font-size:0.78rem;"></div>
+
+            <div class="d-flex justify-content-between">
+              <button type="button" class="btn btn-step-back" onclick="goBack(1)">
+                <i class="fa-solid fa-arrow-left me-1"></i> Kembali
+              </button>
+              <button type="button" id="btnNext2" class="btn btn-step-next" onclick="nextStep2()" disabled>
+                Selanjutnya <i class="fa-solid fa-arrow-right ms-1"></i>
+              </button>
+            </div>
+          </div>
+
+          
+          <div class="step-pane" id="pane3">
+            <p class="form-section-label">03</p>
+            <h6 class="form-section-heading">
+              <i class="fa-solid fa-lock me-2" style="color:#38bdf8;"></i>Data Akun
+            </h6>
+
+            <div class="mb-2">
+              <label class="form-label">Alamat Email <span class="text-danger">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="input-icon fa-solid fa-envelope"></i>
+                <input type="email" name="email" id="inp_email"
+                  class="form-control "
+                  placeholder="email@contoh.com" value="">
+              </div>
+                          </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-sm-6">
+                <label class="form-label">Password <span class="text-danger">*</span></label>
+                <div class="position-relative">
+                  <input type="password" name="password" id="inputPassword"
+                    class="form-control pe-5 "
+                    placeholder="Min. 8 karakter">
+                  <button type="button" class="password-toggle"
+                    onclick="togglePassword('inputPassword', this)" tabindex="-1">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+                              </div>
+              <div class="col-sm-6">
+                <label class="form-label">Konfirmasi Password <span class="text-danger">*</span></label>
+                <div class="position-relative">
+                  <input type="password" name="password_confirmation" id="inputPasswordConfirm"
+                    class="form-control pe-5" placeholder="Ulangi password">
+                  <button type="button" class="password-toggle"
+                    onclick="togglePassword('inputPasswordConfirm', this)" tabindex="-1">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="syarat-box mb-2">
+              <i class="fa-solid fa-circle-info me-1" style="color:#0ea5e9;"></i>
+              <strong>Syarat:</strong> WNI usia min. 17 tahun &bull; Bersedia mengikuti penugasan
+              &bull; Data valid &bull; Aktif setelah verifikasi admin (1–3 hari kerja).
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="setuju" name="setuju" value="1"
+                >
+              <label class="form-check-label" for="setuju" style="font-size:0.78rem;color:#374151;">
+                Saya menyetujui
+                <a href="syarat.html" target="_blank" class="text-decoration-none" style="color:#0ea5e9;font-weight:600;">Syarat &amp; Ketentuan</a>
+                serta
+                <a href="privasi.html" target="_blank" class="text-decoration-none" style="color:#0ea5e9;font-weight:600;">Kebijakan Privasi</a>
+                SIGANA.
+              </label>
+            </div>
+
+            <div id="err_fase3" class="alert alert-danger rounded-3 mb-2 py-2 d-none" style="font-size:0.78rem;"></div>
+
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <button type="button" class="btn btn-step-back" onclick="goBack(2)">
+                <i class="fa-solid fa-arrow-left me-1"></i> Kembali
+              </button>
+              <button type="submit" id="btnDaftar"
+                class="btn btn-step-next flex-fill" disabled>
+                <i class="fa-solid fa-user-plus me-2"></i>Daftar Sebagai Relawan
+              </button>
+            </div>
+          </div>
+
+        </form>
+
+        <p class="auth-footer-link mt-2">
+          Sudah punya akun? <a href="login.html">Login di sini</a>
+        </p>
+        <p class="auth-footer-link">
+          Daftar sebagai donatur? <a href="register.html">Daftar di sini</a>
+        </p>
+
+      </div>
+    </div>
+  </div>
+</section>
+  </main>
+
+  <footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6 animate-on-scroll">
+        <a class="footer-brand d-flex align-items-center gap-2" href="index.html" style="text-decoration: none;">
+          <img src="storage/assets/logo/logo-bulat.webp" alt="SIGANA" 
+              style="height: 48px; width: 48px; object-fit: contain;">
+          <span class="fw-bold fs-5">SI<span class="brand-red">GANA</span></span>
+        </a>
+        <p class="mt-3">
+          SIGANA (Sistem Informasi Tanggap Bencana dan Donasi) hadir sebagai jembatan informasi digital yang cepat, aman, dan transparan antara pelapor bencana, donatur, dan tim penyalur bantuan di lapangan.
+        </p>
+        <div class="footer-socials">
+                                                </div>
+      </div>
+      
+      <div class="col-lg-2 col-md-6 col-6 animate-on-scroll">
+        <h5>Navigasi</h5>
+        <ul class="footer-links">
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="tentang.html">Tentang</a></li>
+          <li><a href="bencana.html">Kampanye Donasi</a></li>
+          <li><a href="transparansi.html">Transparansi</a></li>
+          <li><a href="kontak.html">Kontak Kami</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-2 col-md-6 col-6 animate-on-scroll">
+        <h5>Tautan Penting</h5>
+        <ul class="footer-links">
+          <li><a href="#alur">Alur Kerja</a></li>
+          <li><a href="login.html">Login Akun</a></li>
+          <li><a href="privasi.html">Kebijakan Privasi</a></li>
+          <li><a href="syarat.html">Syarat & Ketentuan</a></li>
+          <li><a href="kontak.html#faqAccordion">Bantuan (FAQ)</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-4 col-md-6 animate-on-scroll">
+        <h5>Kontak Kami</h5>
+        <div class="footer-contact-item">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Gedung BNPB, Jl. Pramuka No.38, Jakarta Timur, Indonesia</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="fa-solid fa-phone"></i>
+          <span>+62 21-1234-5678</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="fa-solid fa-envelope"></i>
+          <span>support@sigana.or.id</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <div class="row align-items-center">
+        <div class="col-md-6 text-center text-md-start">
+          <p class="mb-0">&copy; 2026 SIGANA Team. All rights reserved.</p>
+        </div>
+        <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+          <ul class="footer-bottom-links">
+            <li><a href="privasi.html">Kebijakan Privasi</a></li>
+            <li><a href="syarat.html">Syarat Ketentuan</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+  <!-- Bootstrap 5 Bundle with Popper JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+    crossorigin="anonymous"></script>
+
+  <!-- Custom Logic Script -->
+  <script src="js/app.js"></script>
+  <!-- AOS JS -->
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 700, once: true, easing: 'ease-out-cubic' });
+  </script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+<script>
+/* ─────────────────────────────────────────
+   STEP STATE
+───────────────────────────────────────── */
+let currentStep = 1;
+
+const stepLabels = {
+  1: 'LANGKAH 1 DARI 3 — Data Diri',
+  2: 'LANGKAH 2 DARI 3 — Keahlian & Kompetensi',
+  3: 'LANGKAH 3 DARI 3 — Data Akun & Persetujuan',
+};
+
+function updateIndicator(step) {
+  for (let i = 1; i <= 3; i++) {
+    const sc = document.getElementById('sc' + i);
+    sc.classList.remove('active', 'done');
+    if (i < step)       { sc.classList.add('done'); sc.innerHTML = '<i class="fa-solid fa-check" style="font-size:11px;"></i>'; }
+    else if (i === step){ sc.classList.add('active'); sc.textContent = i; }
+    else                { sc.textContent = i; }
+  }
+  for (let i = 1; i <= 2; i++) {
+    document.getElementById('sl' + i).classList.toggle('done', i < step);
+  }
+  document.getElementById('stepLabel').textContent = stepLabels[step];
+}
+
+function showPane(step) {
+  document.querySelectorAll('.step-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane' + step).classList.add('active');
+  updateIndicator(step);
+  currentStep = step;
+}
+
+/* ─────────────────────────────────────────
+   ONLY-DIGITS FILTER — NIK & PHONE
+───────────────────────────────────────── */
+function onlyDigits(el, maxLen) {
+  el.addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, maxLen);
+    checkStep1();
+  });
+  el.addEventListener('keydown', function (e) {
+    const allowed = ['Backspace','Delete','Tab','ArrowLeft','ArrowRight','Home','End'];
+    if (!allowed.includes(e.key) && !/^\d$/.test(e.key)) e.preventDefault();
+  });
+  el.addEventListener('paste', function (e) {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, maxLen);
+    this.value = pasted;
+    checkStep1();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  onlyDigits(document.getElementById('inp_nik'),   16);
+  onlyDigits(document.getElementById('inp_phone'), 15);
+
+  // Pasang listener untuk real-time enable/disable tombol
+  ['inp_name','inp_nik','inp_jk','inp_tgl','inp_phone','inp_alamat'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', checkStep1);
+    if (el) el.addEventListener('change', checkStep1);
+  });
+
+  document.querySelectorAll('.keahlian-cb').forEach(cb => cb.addEventListener('change', checkStep2));
+
+  ['inputPassword','inputPasswordConfirm','inp_email'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', checkStep3);
+  });
+  document.getElementById('setuju').addEventListener('change', checkStep3);
+
+  updateIndicator(1);
+  checkStep1();
+});
+
+/* ─────────────────────────────────────────
+   CHECK — ENABLE / DISABLE TOMBOL NEXT
+───────────────────────────────────────── */
+function checkStep1() {
+  const name  = document.getElementById('inp_name').value.trim();
+  const nik   = document.getElementById('inp_nik').value.trim();
+  const jk    = document.getElementById('inp_jk').value;
+  const tgl   = document.getElementById('inp_tgl').value;
+  const phone = document.getElementById('inp_phone').value.trim();
+  const alamat= document.getElementById('inp_alamat').value.trim();
+  const hintTgl = document.getElementById('hint_tgl');
+
+  let ageOk = false;
+  if (tgl) {
+    const age = (new Date() - new Date(tgl)) / (365.25 * 24 * 3600 * 1000);
+    ageOk = age >= 17;
+    if (!ageOk) {
+      hintTgl.innerHTML = '<span style="color:#ef4444;"><i class="fa-solid fa-circle-xmark me-1"></i>Usia minimal 17 tahun.</span>';
+    } else {
+      hintTgl.innerHTML = '<span style="color:#22c55e;"><i class="fa-solid fa-circle-check me-1"></i>Usia valid.</span>';
+    }
+  } else {
+    hintTgl.innerHTML = '';
+  }
+
+  const ok = name && /^\d{16}$/.test(nik) && jk && tgl && ageOk
+             && /^\d{10,15}$/.test(phone) && alamat;
+
+  document.getElementById('btnNext1').disabled = !ok;
+}
+
+function checkStep2() {
+  const keahlianChecked = document.querySelectorAll('.keahlian-cb:checked').length > 0;
+  document.getElementById('btnNext2').disabled = !keahlianChecked;
+}
+
+function checkStep3() {
+  const email  = document.getElementById('inp_email').value.trim();
+  const pass   = document.getElementById('inputPassword').value;
+  const pass2  = document.getElementById('inputPasswordConfirm').value;
+  const setuju = document.getElementById('setuju').checked;
+
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const ok = emailOk && pass.length >= 8 && pass === pass2 && setuju;
+  document.getElementById('btnDaftar').disabled = !ok;
+}
+
+/* ─────────────────────────────────────────
+   VALIDATE & NEXT
+───────────────────────────────────────── */
+function nextStep1() {
+  const name  = document.getElementById('inp_name').value.trim();
+  const nik   = document.getElementById('inp_nik').value.trim();
+  const jk    = document.getElementById('inp_jk').value;
+  const tgl   = document.getElementById('inp_tgl').value;
+  const phone = document.getElementById('inp_phone').value.trim();
+  const alamat= document.getElementById('inp_alamat').value.trim();
+  const err   = document.getElementById('err_fase1');
+  const msgs  = [];
+
+  if (!name)               msgs.push('Nama lengkap wajib diisi.');
+  if (!/^\d{16}$/.test(nik)) msgs.push('NIK harus tepat 16 digit angka.');
+  if (!jk)                 msgs.push('Jenis kelamin wajib dipilih.');
+  if (!tgl) {
+    msgs.push('Tanggal lahir wajib diisi.');
+  } else {
+    const age = (new Date() - new Date(tgl)) / (365.25 * 24 * 3600 * 1000);
+    if (age < 17) msgs.push('Usia minimal pendaftaran relawan adalah 17 tahun.');
+  }
+  if (!/^\d{10,15}$/.test(phone)) msgs.push('Nomor HP harus 10–15 digit angka.');
+  if (!alamat) msgs.push('Alamat domisili wajib diisi.');
+
+  if (msgs.length) {
+    err.innerHTML = '<i class="fa-solid fa-circle-exclamation me-1"></i><strong>Mohon perbaiki:</strong><ul class="mb-0 mt-1 ps-3">' + msgs.map(m => '<li>' + m + '</li>').join('') + '</ul>';
+    err.classList.remove('d-none');
+    return;
+  }
+  err.classList.add('d-none');
+  showPane(2);
+  checkStep2();
+}
+
+function nextStep2() {
+  const keahlian = document.querySelectorAll('.keahlian-cb:checked').length;
+  const err = document.getElementById('err_fase2');
+  if (!keahlian) {
+    err.innerHTML = '<i class="fa-solid fa-circle-exclamation me-1"></i> Pilih minimal satu bidang keahlian.';
+    err.classList.remove('d-none');
+    return;
+  }
+  err.classList.add('d-none');
+  showPane(3);
+  checkStep3();
+}
+
+function goBack(toStep) {
+  showPane(toStep);
+  if (toStep === 1) checkStep1();
+  if (toStep === 2) checkStep2();
+}
+
+/* ─────────────────────────────────────────
+   PASSWORD TOGGLE
+───────────────────────────────────────── */
+function togglePassword(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const icon  = btn.querySelector('i');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.classList.replace('fa-eye', 'fa-eye-slash');
+  } else {
+    input.type = 'password';
+    icon.classList.replace('fa-eye-slash', 'fa-eye');
+  }
+}
+
+/* ─────────────────────────────────────────
+   SUBMIT — loading state
+───────────────────────────────────────── */
+document.getElementById('formRelawan').addEventListener('submit', function () {
+  const btn = document.getElementById('btnDaftar');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Memproses...';
+});
+</script>
+
+
+
+<script>
+  const html     = document.documentElement;
+  const btn      = document.getElementById('btnTheme');
+  const icon     = document.getElementById('iconTheme');
+
+  // Ambil preferensi tersimpan, default = light
+  const saved = localStorage.getItem('sigana-theme') || 'light';
+  applyTheme(saved);
+
+  btn.addEventListener('click', () => {
+    const next = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('sigana-theme', next);
+  });
+
+  function applyTheme(theme) {
+    html.setAttribute('data-bs-theme', theme);
+    if (theme === 'dark') {
+      icon.classList.replace('fa-moon', 'fa-sun');
+    } else {
+      icon.classList.replace('fa-sun', 'fa-moon');
+    }
+  }
+</script>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+window.addEventListener('load', function () {
+  const mapEl = document.getElementById('map');
+  if (!mapEl) return;
+
+  const showMsg = (msg) => {
+    mapEl.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-center text-muted p-4 bg-light">' + msg + '</div>';
+  };
+
+  if (typeof L === 'undefined') {
+    showMsg('Peta gagal dimuat (library Leaflet tidak bisa diakses). Periksa koneksi internet.');
+    return;
+  }
+
+  const campaignMarkers = [];
+
+  const map = L.map('map', { center: [-2.5, 117.0], zoom: 5, zoomControl: true });
+
+  // Peta dasar OpenStreetMap (gratis, tanpa API key)
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19,
+  }).addTo(map);
+
+  function markerColor(status) {
+    return { 'Darurat': '#ef4444', 'Waspada': '#f59e0b', 'Aktif': '#3b82f6' }[status] ?? '#6b7280';
+  }
+  function markerEmoji(category) {
+    return { 'banjir': '🌊', 'gempa': '🏚️', 'erupsi': '🌋', 'longsor': '⛰️', 'kebakaran': '🔥' }[category] ?? '⚠️';
+  }
+
+  const markerLayers = [];
+  campaignMarkers.forEach(c => {
+    const iconHtml = `
+      <div class="lf-marker-wrap">
+        <div class="lf-pin" style="background:${markerColor(c.status)};">
+          <span class="lf-emoji">${markerEmoji(c.category)}</span>
+        </div>
+        <div class="lf-pulse" style="background:${markerColor(c.status)};"></div>
+      </div>
+    `;
+    const customIcon = L.divIcon({
+      html: iconHtml, className: '', iconSize: [40, 40], iconAnchor: [20, 40], popupAnchor: [0, -44],
+    });
+    const popupContent = `
+      <div class="lf-popup-inner">
+        <div class="lf-popup-header">
+          <span class="lf-badge" style="background:${markerColor(c.status)};">${c.status}</span>
+          <span class="lf-loc">${c.location}</span>
+        </div>
+        <h6 class="lf-title">${c.title}</h6>
+        <div class="lf-meta">
+          Terkumpul: <strong style="color:#1d4ed8;">${c.collected}</strong>
+          &nbsp;•&nbsp; Progress: <strong>${c.progress}</strong>
+        </div>
+        <a href="bencana-${c.slug}.html" class="lf-btn">Lihat & Donasi →</a>
+      </div>
+    `;
+    L.marker([c.latitude, c.longitude], { icon: customIcon })
+      .bindPopup(popupContent, { maxWidth: 280, className: 'sigana-leaflet-popup' })
+      .addTo(map);
+    markerLayers.push([c.latitude, c.longitude]);
+  });
+
+  if (markerLayers.length > 1) {
+    map.fitBounds(markerLayers, { padding: [60, 60], maxZoom: 8 });
+  } else if (markerLayers.length === 1) {
+    map.setView(markerLayers[0], 8);
+  }
+
+  // Peta berada di dalam elemen yang beranimasi; hitung ulang ukuran setelah tampil
+  setTimeout(() => map.invalidateSize(), 300);
+  setTimeout(() => map.invalidateSize(), 1200);
+  window.addEventListener('resize', () => map.invalidateSize());
+});
+</script>
+</body>
+
+</html>

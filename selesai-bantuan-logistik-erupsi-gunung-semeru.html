@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+
+<head>
+  <script src="js/demo-data.js"></script>
+  <script src="js/demo.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SIGANA - Sistem Informasi Tanggap Bencana dan Donasi. Laporkan bencana, berdonasi secara transparan, dan bantu korban bencana dengan cepat dan terpercaya.">
+  <meta name="author" content="SIGANA Team">
+  <title>Status Donasi — SIGANA</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+  
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+
+  
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="storage/assets/logo/logo-bulat.webp">
+
+  <style>
+
+  body.finish-page #mainNavbar,
+  body.finish-page footer.footer {
+  display: none !important;
+}
+.finish-icon-wrap {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.8rem;
+}
+.finish-success {
+  background: rgba(22,163,74,0.1);
+  color: #16a34a;
+  animation: popIn 0.5s ease;
+}
+.finish-pending {
+  background: rgba(245,158,11,0.1);
+  color: #f59e0b;
+}
+@keyframes popIn {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.finish-detail-box {
+  background: #f8fafc;
+  border: 1px solid rgba(15,23,42,0.07);
+}
+.finish-pesan-box {
+  background: rgba(59,130,246,0.05);
+  border: 1px dashed rgba(59,130,246,0.25);
+}
+.finish-stat-card {
+  background: #f8fafc;
+  border: 1px solid rgba(15,23,42,0.07);
+  text-align: center;
+}
+</style>
+</head>
+
+<body class="finish-page">
+
+    <style>
+    html {
+      overflow-y: scroll !important;
+    }
+  /* User dropdown button */
+  .dropdown > .btn-outline-primary {
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    border-width: 1.5px;
+  }
+
+  /* Dropdown menu */
+  .dropdown-menu {
+    border-radius: 12px;
+    min-width: 190px;
+    padding: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1) !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .dropdown-item {
+    padding: 9px 14px;
+    font-size: 0.875rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all .2s;
+    color: #374151;
+  }
+
+  .dropdown-item i {
+    color: #9ca3af !important;
+    transition: color .2s;
+  }
+
+  .dropdown-item:hover {
+    ackground: #eff6ff;
+    color: #1d4ed8 !important;
+    border-left: 3px solid #1d4ed8;
+    padding-left: 11px;
+  }
+
+  .dropdown-item:hover i {
+    color: #1d4ed8 !important;
+  }
+
+  .dropdown-item.text-danger {
+    color: #374151 !important;
+  }
+
+  .dropdown-item.text-danger:hover {
+    background: #eff6ff;
+    color: #1d4ed8 !important;
+    border-left: 3px solid #1d4ed8;
+    padding-left: 11px;
+  }
+
+  .dropdown-item.text-danger:hover i {
+    color: #1d4ed8 !important;
+  }
+
+  .dropdown-item:not(:hover) {
+    border-left: 3px solid transparent;
+  }
+
+  .dropdown-divider {
+    margin: 4px 0;
+    border-color: #f1f5f9;
+  }
+
+  /* ============================================
+    USER DROPDOWN BUTTON — FIX CARET + BORDER TIPIS
+  ============================================ */
+
+  /* Matikan caret bawaan Bootstrap (konflik sama border gradient ::after) */
+  .user-dropdown-btn.dropdown-toggle::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  /* Caret manual */
+  .user-dropdown-caret {
+    font-size: 0.65rem;
+    margin-left: 2px;
+    transition: transform 0.3s ease;
+  }
+
+  .user-dropdown-btn[aria-expanded="true"] .user-dropdown-caret {
+    transform: rotate(180deg);
+  }
+
+  /* Ukuran lebih panjang & border lebih tipis */
+  .user-dropdown-btn {
+    padding: 8px 20px !important;
+    font-size: 0.9rem !important;
+    border-radius: 50px !important;
+  }
+
+  /* Theme toggle — icon only,  border */
+  #btnTheme {
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: none !important;
+    border: 1.5px solid #6b7280 !important;
+    color: #6b7280 !important;
+    box-shadow: none !important;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  #btnTheme:hover, #btnTheme:focus {
+    background: #6b728020 !important;
+    border-color: #9ca3af !important;
+    color: #9ca3af !important;
+    box-shadow: none !important;
+  }
+
+  </style>
+
+  <nav class="navbar navbar-expand-lg fixed-top" id="mainNavbar">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+        <img src="storage/assets/logo/logo-bulat.webp" alt="SIGANA" 
+            style="height: 42px; width: 42px; object-fit: contain;">
+        <span class="fw-bold fs-5">SI<span class="brand-red">GANA</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="fa-solid fa-bars-staggered fs-4"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item">
+            <a class="nav-link " href="index.html" id="nav-beranda">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link " href="tentang.html" id="nav-tentang">Tentang</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link " href="bencana.html" id="nav-bencana">Bencana</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link " href="transparansi.html" id="nav-transparansi">Transparansi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link " href="kontak.html" id="nav-kontak">Kontak</a>
+          </li>
+                    <li class="nav-item">
+            <a class="nav-link " href="gabung-relawan.html" id="nav-relawan">
+              <i class="fa-solid fa-hand-holding-heart me-1"></i>Gabung Relawan
+            </a>
+          </li>
+                  </ul>
+        <div class="d-flex gap-2 align-items-center mt-3 mt-lg-0">
+          
+          <button id="btnTheme" class="btn btn-sm rounded-circle" 
+            title="Ganti tema" style="width:36px; height:36px; padding:0;">
+            <i class="fa-solid fa-moon" id="iconTheme"></i>
+          </button>
+                      <a href="login.html" class="btn btn-outline-primary" id="btn-login-nav">Login</a>
+            <a href="register.html" class="btn btn-primary" id="btn-register-nav">Daftar</a>
+                  </div>
+      </div>
+    </div>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="js/i18n.js"></script>
+  
+  <script>
+  document.querySelectorAll('form[action*="logout"]').forEach(form => {
+      form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          Swal.fire({
+              title: 'Apa anda yakin ingin keluar?',
+              text: 'Anda akan keluar dari sistem SIGANA',
+              icon: 'warning',
+              showConfirmButton: true,
+              confirmButtonText: 'Ya, Keluar',
+              confirmButtonColor: '#ef4444',
+              showCancelButton: true,
+              cancelButtonText: 'Batal',
+              cancelButtonColor: '#6b7280',
+              borderRadius: '12px',
+              customClass: {
+                  popup: 'rounded-3',
+              },
+              scrollbarPadding: false,
+              heightAuto: false, 
+          }).then((result) => {
+              if (result.isConfirmed) {
+                  form.submit();
+              }
+          });
+      });
+  });
+  </script>
+
+  <main>
+    
+
+
+<section class="py-5 bg-light-section" style="padding-top: 120px;">
+  <div class="container py-4">
+    <div class="row g-4 justify-content-center">
+
+      
+      
+      <div class="col-lg-7">
+        <div class="bg-white rounded-4 p-4 p-md-5 shadow-sm border border-light text-center">
+
+          
+          <div class="finish-icon-wrap finish-success mx-auto mb-4">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+
+          <h3 class="fw-bold text-dark mb-1">Donasi Berhasil Diterima!</h3>
+          <p class="text-muted mb-4" style="font-size:0.95rem; line-height:1.7;">
+            Jazākallāhu khairan, <strong>Rian Ardianto</strong>. 
+            Donasi Anda sebesar <strong class="text-success">Rp200.000</strong> 
+            untuk kampanye <em>Bantuan Logistik Erupsi Gunung Semeru</em> telah kami terima dan akan segera disalurkan kepada yang membutuhkan.
+          </p>
+
+          
+          <div class="finish-detail-box rounded-3 p-4 mb-4 text-start">
+            <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+              <i class="fa-solid fa-receipt text-primary"></i> Detail Transaksi
+            </h6>
+            <div class="row g-2">
+              <div class="col-6">
+                <p class="text-muted small mb-1">Order ID</p>
+                <p class="fw-semibold text-dark small mb-0" style="word-break:break-all;">SGN-00009</p>
+              </div>
+              <div class="col-6">
+                <p class="text-muted small mb-1">Nominal</p>
+                <p class="fw-bold text-success mb-0">Rp200.000</p>
+              </div>
+              <div class="col-6">
+                <p class="text-muted small mb-1">Kampanye</p>
+                <p class="fw-semibold text-dark small mb-0">Bantuan Logistik Erupsi Gunung Semeru</p>
+              </div>
+              <div class="col-6">
+                <p class="text-muted small mb-1">Status</p>
+                <span class="badge bg-success px-3 py-1">
+                  <i class="fa-solid fa-check me-1"></i>Berhasil
+                </span>
+              </div>
+            </div>
+          </div>
+
+                    <div class="finish-pesan-box rounded-3 p-3 mb-4 text-start">
+            <p class="text-muted small mb-1"><i class="fa-solid fa-quote-left me-1"></i> Pesan Anda</p>
+            <p class="fst-italic text-dark mb-0" style="font-size:0.9rem;">"Semoga debu vulkanik segera reda dan tidak ada korban jiwa."</p>
+          </div>
+          
+          
+          <div class="row g-3 mb-4">
+            <div class="col-4">
+              <div class="finish-stat-card rounded-3 p-3">
+                <i class="fa-solid fa-hand-holding-heart text-danger fs-4 mb-2 d-block"></i>
+                <p class="fw-bold text-dark mb-0">Rp200.000</p>
+                <p class="text-muted mb-0" style="font-size:0.75rem;">Donasi Anda</p>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="finish-stat-card rounded-3 p-3">
+                <i class="fa-solid fa-people-group text-primary fs-4 mb-2 d-block"></i>
+                <p class="fw-bold text-dark mb-0">3</p>
+                <p class="text-muted mb-0" style="font-size:0.75rem;">Total Donatur</p>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="finish-stat-card rounded-3 p-3">
+                <i class="fa-solid fa-chart-line text-success fs-4 mb-2 d-block"></i>
+                <p class="fw-bold text-dark mb-0">45%</p>
+                <p class="text-muted mb-0" style="font-size:0.75rem;">Terkumpul</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="bencana-bantuan-logistik-erupsi-gunung-semeru.html" 
+               class="btn btn-primary px-4 py-2 fw-bold" style="border-radius:12px;">
+              <i class="fa-solid fa-arrow-left me-2"></i>Kembali ke Detail
+            </a>
+            <a href="bencana.html" 
+               class="btn btn-outline-primary px-4 py-2 fw-bold" style="border-radius:12px;">
+              <i class="fa-solid fa-heart me-2"></i>Kampanye Lainnya
+            </a>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="col-lg-4">
+          <div class="bg-white rounded-4 p-4 shadow-sm border border-light">          <div class="rounded-3 overflow-hidden mb-3" style="height:160px;">
+            <img src="storage/assets/bencana/semeru_eruption.png" class="w-100 h-100 object-fit-cover" alt="Bantuan Logistik Erupsi Gunung Semeru">
+          </div>
+          <span class="badge bg-warning text-dark px-3 py-2 mb-2 d-inline-block">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i> Waspada          </span>
+          <h5 class="fw-bold text-dark mb-2">Bantuan Logistik Erupsi Gunung Semeru</h5>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted small">Terkumpul</span>
+              <span class="text-primary fw-bold small">45%</span>
+            </div>
+            <div class="progress mb-2" style="height:8px; border-radius:4px;">
+              <div class="progress-bar progress-bar-striped progress-bar-animated"
+                   style="width:45%; background-color:#f59e0b !important;"></div>
+            </div>
+            <div class="d-flex justify-content-between text-muted small">
+              <span><strong>Rp45.000.000</strong> terkumpul</span>
+              <span>dari <strong>Rp100.000.000</strong></span>
+            </div>
+          </div>
+
+          <div class="p-3 bg-light rounded-3 border">
+            <div class="d-flex align-items-start gap-2">
+              <i class="fa-solid fa-shield-heart text-success fs-5 mt-1"></i>
+              <p class="mb-0 text-muted" style="font-size:0.78rem; line-height:1.5;">
+                Dana disalurkan terverifikasi oleh BNPB dan dipantau publik secara real-time.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+    </div>
+  </div>
+</section>
+
+
+  </main>
+
+  <footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6 animate-on-scroll">
+        <a class="footer-brand d-flex align-items-center gap-2" href="index.html" style="text-decoration: none;">
+          <img src="storage/assets/logo/logo-bulat.webp" alt="SIGANA" 
+              style="height: 48px; width: 48px; object-fit: contain;">
+          <span class="fw-bold fs-5">SI<span class="brand-red">GANA</span></span>
+        </a>
+        <p class="mt-3">
+          SIGANA (Sistem Informasi Tanggap Bencana dan Donasi) hadir sebagai jembatan informasi digital yang cepat, aman, dan transparan antara pelapor bencana, donatur, dan tim penyalur bantuan di lapangan.
+        </p>
+        <div class="footer-socials">
+                                                </div>
+      </div>
+      
+      <div class="col-lg-2 col-md-6 col-6 animate-on-scroll">
+        <h5>Navigasi</h5>
+        <ul class="footer-links">
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="tentang.html">Tentang</a></li>
+          <li><a href="bencana.html">Kampanye Donasi</a></li>
+          <li><a href="transparansi.html">Transparansi</a></li>
+          <li><a href="kontak.html">Kontak Kami</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-2 col-md-6 col-6 animate-on-scroll">
+        <h5>Tautan Penting</h5>
+        <ul class="footer-links">
+          <li><a href="#alur">Alur Kerja</a></li>
+          <li><a href="login.html">Login Akun</a></li>
+          <li><a href="privasi.html">Kebijakan Privasi</a></li>
+          <li><a href="syarat.html">Syarat & Ketentuan</a></li>
+          <li><a href="kontak.html#faqAccordion">Bantuan (FAQ)</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-4 col-md-6 animate-on-scroll">
+        <h5>Kontak Kami</h5>
+        <div class="footer-contact-item">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Gedung BNPB, Jl. Pramuka No.38, Jakarta Timur, Indonesia</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="fa-solid fa-phone"></i>
+          <span>+62 21-1234-5678</span>
+        </div>
+        <div class="footer-contact-item">
+          <i class="fa-solid fa-envelope"></i>
+          <span>support@sigana.or.id</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <div class="row align-items-center">
+        <div class="col-md-6 text-center text-md-start">
+          <p class="mb-0">&copy; 2026 SIGANA Team. All rights reserved.</p>
+        </div>
+        <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+          <ul class="footer-bottom-links">
+            <li><a href="privasi.html">Kebijakan Privasi</a></li>
+            <li><a href="syarat.html">Syarat Ketentuan</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+  <!-- Bootstrap 5 Bundle with Popper JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+    crossorigin="anonymous"></script>
+
+  <!-- Custom Logic Script -->
+  <script src="js/app.js"></script>
+  <!-- AOS JS -->
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script>
+    AOS.init({ duration: 700, once: true, easing: 'ease-out-cubic' });
+  </script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+
+
+
+<script>
+  const html     = document.documentElement;
+  const btn      = document.getElementById('btnTheme');
+  const icon     = document.getElementById('iconTheme');
+
+  // Ambil preferensi tersimpan, default = light
+  const saved = localStorage.getItem('sigana-theme') || 'light';
+  applyTheme(saved);
+
+  btn.addEventListener('click', () => {
+    const next = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('sigana-theme', next);
+  });
+
+  function applyTheme(theme) {
+    html.setAttribute('data-bs-theme', theme);
+    if (theme === 'dark') {
+      icon.classList.replace('fa-moon', 'fa-sun');
+    } else {
+      icon.classList.replace('fa-sun', 'fa-moon');
+    }
+  }
+</script>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+window.addEventListener('load', function () {
+  const mapEl = document.getElementById('map');
+  if (!mapEl) return;
+
+  const showMsg = (msg) => {
+    mapEl.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-center text-muted p-4 bg-light">' + msg + '</div>';
+  };
+
+  if (typeof L === 'undefined') {
+    showMsg('Peta gagal dimuat (library Leaflet tidak bisa diakses). Periksa koneksi internet.');
+    return;
+  }
+
+  const campaignMarkers = [];
+
+  const map = L.map('map', { center: [-2.5, 117.0], zoom: 5, zoomControl: true });
+
+  // Peta dasar OpenStreetMap (gratis, tanpa API key)
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19,
+  }).addTo(map);
+
+  function markerColor(status) {
+    return { 'Darurat': '#ef4444', 'Waspada': '#f59e0b', 'Aktif': '#3b82f6' }[status] ?? '#6b7280';
+  }
+  function markerEmoji(category) {
+    return { 'banjir': '🌊', 'gempa': '🏚️', 'erupsi': '🌋', 'longsor': '⛰️', 'kebakaran': '🔥' }[category] ?? '⚠️';
+  }
+
+  const markerLayers = [];
+  campaignMarkers.forEach(c => {
+    const iconHtml = `
+      <div class="lf-marker-wrap">
+        <div class="lf-pin" style="background:${markerColor(c.status)};">
+          <span class="lf-emoji">${markerEmoji(c.category)}</span>
+        </div>
+        <div class="lf-pulse" style="background:${markerColor(c.status)};"></div>
+      </div>
+    `;
+    const customIcon = L.divIcon({
+      html: iconHtml, className: '', iconSize: [40, 40], iconAnchor: [20, 40], popupAnchor: [0, -44],
+    });
+    const popupContent = `
+      <div class="lf-popup-inner">
+        <div class="lf-popup-header">
+          <span class="lf-badge" style="background:${markerColor(c.status)};">${c.status}</span>
+          <span class="lf-loc">${c.location}</span>
+        </div>
+        <h6 class="lf-title">${c.title}</h6>
+        <div class="lf-meta">
+          Terkumpul: <strong style="color:#1d4ed8;">${c.collected}</strong>
+          &nbsp;•&nbsp; Progress: <strong>${c.progress}</strong>
+        </div>
+        <a href="bencana-${c.slug}.html" class="lf-btn">Lihat & Donasi →</a>
+      </div>
+    `;
+    L.marker([c.latitude, c.longitude], { icon: customIcon })
+      .bindPopup(popupContent, { maxWidth: 280, className: 'sigana-leaflet-popup' })
+      .addTo(map);
+    markerLayers.push([c.latitude, c.longitude]);
+  });
+
+  if (markerLayers.length > 1) {
+    map.fitBounds(markerLayers, { padding: [60, 60], maxZoom: 8 });
+  } else if (markerLayers.length === 1) {
+    map.setView(markerLayers[0], 8);
+  }
+
+  // Peta berada di dalam elemen yang beranimasi; hitung ulang ukuran setelah tampil
+  setTimeout(() => map.invalidateSize(), 300);
+  setTimeout(() => map.invalidateSize(), 1200);
+  window.addEventListener('resize', () => map.invalidateSize());
+});
+</script>
+</body>
+
+</html>
